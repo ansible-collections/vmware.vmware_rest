@@ -1,0 +1,37 @@
+---
+# Changelog fragment check run by the centrally managed reusable workflow
+# from eco-ansible-content/collections-standards. The reusable workflow is
+# pinned to a release commit SHA; Dependabot (github-actions ecosystem)
+# proposes the new SHA when a release is cut.
+#
+# Pull requests that change existing plugins, modules, roles, playbooks or
+# meta/runtime.yml must add a fragment to changelogs/fragments/. To bypass the
+# check (for example for CI-only or test-only changes), add the skip-changelog
+# label to the pull request. The label must exist in the repository.
+#
+# Status check for branch protection: changelog / changelog / Require a changelog.
+name: Changelog
+
+on:
+  pull_request:
+    # labeled/unlabeled re-run the check when the skip-changelog label changes.
+    types:
+      - opened
+      - reopened
+      - labeled
+      - unlabeled
+      - synchronize
+    branches:
+      - main
+      - stable-*
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    uses: eco-ansible-content/collections-standards/.github/workflows/changelog.yml@49c5370064753b62b01792f25473cf58b05b5d47 # v0.0.3

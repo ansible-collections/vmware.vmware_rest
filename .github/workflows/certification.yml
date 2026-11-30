@@ -1,0 +1,33 @@
+---
+# Certification and sanity checks run by the centrally managed reusable
+# workflow from eco-ansible-content/collections-standards: the Automation Hub
+# certification checks (build/import, ansible-lint and sanity for the AAP
+# ansible-core versions, skipping versions older than requires_ansible in
+# meta/runtime.yml) plus sanity for the remaining non-AAP ansible-core
+# versions. The reusable workflow is pinned to a release commit SHA;
+# Dependabot (github-actions ecosystem) proposes the new SHA when a release
+# is cut.
+#
+# Status check for branch protection: certification / certification-check.
+name: Certification
+
+on:
+  pull_request:
+    branches:
+      - main
+  # Nightly run catches new sanity tests and lint rules added upstream even
+  # when there are no pull requests.
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  certification:
+    uses: eco-ansible-content/collections-standards/.github/workflows/certification.yml@49c5370064753b62b01792f25473cf58b05b5d47 # v0.0.3
